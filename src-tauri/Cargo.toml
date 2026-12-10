@@ -1,6 +1,6 @@
 [package]
 name = "ente-auth-sidebar"
-version = "0.1.3"
+version = "0.1.4"
 description = "A Windows sidebar for the official Ente Auth web app"
 edition = "2024"
 license = "MIT"
@@ -22,12 +22,14 @@ windows = { version = "0.62", features = [
     "Security_Credentials_UI",
     "Win32_Foundation",
     "Win32_Security",
+    "Win32_Security_Authorization",
     "Win32_Graphics_Direct2D",
     "Win32_Graphics_Direct2D_Common",
     "Win32_Graphics_DirectWrite",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Dxgi_Common",
     "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_LibraryLoader",
     "Win32_System_Registry",

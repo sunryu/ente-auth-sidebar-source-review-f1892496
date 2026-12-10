@@ -3,6 +3,7 @@
     windows_subsystem = "windows"
 )]
 
+mod account_directory;
 mod app_data;
 mod auth_view;
 mod display;

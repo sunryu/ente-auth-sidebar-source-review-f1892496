@@ -1,8 +1,10 @@
 use crate::webview_security::{prepare_folder, reject_reparse, validate_marker};
 use std::{
     fs, io,
+    os::windows::fs::OpenOptionsExt,
     path::{Path, PathBuf},
 };
+use windows::Win32::Storage::FileSystem::FILE_FLAG_DELETE_ON_CLOSE;
 
 const MARKER: &str = "portable.mode";
 const LEGACY_SETTINGS: [&str; 4] = [
@@ -37,8 +39,54 @@ pub fn is_portable(executable: &Path) -> io::Result<bool> {
     }
 }
 
+pub fn installed_directory(application: &Path, profile: &Path) -> io::Result<PathBuf> {
+    match directory(application, Some(profile)) {
+        Err(error)
+            if matches!(
+                error.kind(),
+                io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem
+            ) =>
+        {
+            let previous = application.join("Data");
+            let legacy = if previous.is_dir() {
+                &previous
+            } else {
+                profile
+            };
+            directory(profile, Some(legacy))
+        }
+        result => result,
+    }
+}
+
+pub fn machine_directory(
+    application: &Path,
+    local_profile: &Path,
+    previous_user_install: &Path,
+) -> io::Result<PathBuf> {
+    let data = application.join("Data");
+    let user = crate::account_directory::prepare(&data).map_err(|error| {
+        io::Error::new(
+            error.kind(),
+            format!(
+                "无法打开 Windows 账户的 Data 目录。 Couldn't open the Windows account's Data directory.\n{}\n{error}",
+                data.display()
+            ),
+        )
+    })?;
+    let previous_profile = local_profile.join("Data");
+    let legacy = [&previous_profile, previous_user_install, local_profile]
+        .into_iter()
+        .find(|path| path.is_dir());
+    directory_named(&user, "Profile", legacy)
+}
+
 pub fn directory(root: &Path, legacy: Option<&Path>) -> io::Result<PathBuf> {
-    let data = root.join("Data");
+    directory_named(root, "Data", legacy)
+}
+
+fn directory_named(root: &Path, name: &str, legacy: Option<&Path>) -> io::Result<PathBuf> {
+    let data = root.join(name);
     let resolved = (|| {
         match fs::create_dir(root) {
             Ok(()) => (),
@@ -55,12 +103,22 @@ pub fn directory(root: &Path, legacy: Option<&Path>) -> io::Result<PathBuf> {
             Err(error) => return Err(error),
             Ok(_) => (),
         }
-        prepare_folder(&data)
+        let canonical = prepare_folder(&data)?;
+        let probe = canonical.join(format!(".write-probe-{}", std::process::id()));
+        fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .custom_flags(FILE_FLAG_DELETE_ON_CLOSE.0)
+            .open(probe)?;
+        Ok(canonical)
     })();
     resolved.map_err(|error| {
         io::Error::new(
             error.kind(),
-            format!("无法打开应用数据目录。 Couldn't open the app's Data directory. {error}"),
+            format!(
+                "无法写入应用数据目录。 Couldn't write to the app's Data directory.\n{}\n{error}",
+                data.display()
+            ),
         )
     })
 }
@@ -120,6 +178,11 @@ mod tests {
         assert!(!is_portable(&executable)?);
         let data = directory(&root, Some(&legacy))?;
         assert_eq!(data, fs::canonicalize(root.join("Data"))?);
+        assert!(
+            !data
+                .join(format!(".write-probe-{}", std::process::id()))
+                .exists()
+        );
         assert!(data.join("remember-password").is_file());
         assert!(!data.join("WebView2").exists());
         let geometry = data.join("window-geometry.txt");

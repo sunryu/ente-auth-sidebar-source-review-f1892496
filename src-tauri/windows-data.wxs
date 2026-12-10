@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <Directory Id="EnteDataDirectory" Name="Data">
+        <Component Id="EnteDataDirectoryComponent" Guid="{F9111022-5C58-45E9-BB4C-819397924CAC}" Permanent="yes" Win64="yes">
+          <CreateFolder>
+            <!-- Accounts can traverse Data and create subdirectories. They cannot list it,
+                 create files directly in it, or remove another account's directory. -->
+            <PermissionEx Id="EnteDataPermissions" Sddl="D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;;0x1200A4;;;AU)" />
+          </CreateFolder>
+        </Component>
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

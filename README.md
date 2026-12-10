@@ -15,7 +15,7 @@ npm.cmd run app:package
 
 ## 安装和数据目录
 
-- **MSI 安装版** 默认安装到 `%ProgramFiles%\Ente Auth Sidebar`。安装时需管理员权限，平时从开始菜单以普通权限打开。每个 Windows 账户的设置和 WebView2 资料位于 `%LOCALAPPDATA%\io.github.enteauthsidebar\Data`。
+- **MSI 安装版（v0.1.4 起）** 默认安装到 `%ProgramFiles%\Ente Auth Sidebar`。安装时需管理员权限，平时以普通权限打开。安装程序在安装目录内创建 `Data`，每个 Windows 账户的设置和 WebView2 资料存放在各自的 `Data\<账户 SID>\Profile`。
 - **便携版** 完整解压到可写目录，再打开 `ente-auth-sidebar.exe`。设置及 WebView2 资料位于程序旁的 `Data`。
 
-从旧 EXE 安装版切换时，先卸载旧版并保留应用数据。新版从旧版默认位置尝试导入侧栏设置，首次使用时需重新登录 Ente。
+从旧 EXE 安装版切换时，先卸载旧版并保留应用数据。新版首次使用新目录时会尝试导入旧设置，并需要重新登录 Ente。
