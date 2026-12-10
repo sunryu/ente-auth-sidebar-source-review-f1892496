@@ -1,0 +1,7 @@
+{
+  "identifier": "sidebar-settings",
+  "description": "Allow only the embedded settings window to read and update sidebar preferences.",
+  "windows": ["sidebar-settings"],
+  "local": true,
+  "permissions": ["allow-settings-read", "allow-settings-save", "allow-settings-set-startup"]
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Native WebView2 probe</title></head>
+<body>
+  <iframe title="Allowed" id="allowed" src="/frame.html"></iframe>
+  <iframe title="Blocked" id="blocked" src="/blocked.html"></iframe>
+  <script>
+    const hasTauri = '__TAURI__' in window || '__TAURI_INTERNALS__' in window;
+    let canPost = false;
+    try {
+      if (typeof window.chrome?.webview?.postMessage === 'function') {
+        window.chrome.webview.postMessage({ probe: 'synthetic' });
+        canPost = true;
+      }
+    } catch {
+      // The native host disables browser-to-host messages.
+    }
+    // Allow an asynchronously delivered message to reach the native failure handler.
+    setTimeout(() => {
+      const allowed = document.getElementById('allowed').contentDocument?.title === 'Allowed fixture';
+      const blocked = document.getElementById('blocked').contentDocument?.title !== 'Blocked fixture';
+      document.title = hasTauri ? 'NATIVE_PROBE_TAURI_FOUND'
+        : navigator.languages[0] !== '__EXPECTED_LOCALE__' ? 'NATIVE_PROBE_WRONG_LOCALE'
+        : !allowed || !blocked ? 'NATIVE_PROBE_FRAME_POLICY_FAILED'
+        : canPost ? 'NATIVE_PROBE_NO_DELIVERY' : 'NATIVE_PROBE_BLOCKED';
+    }, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ente Auth Sidebar · Settings</title>
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="settings.js"></script>
+</head>
+<body>
+  <main>
+    <header class="heading">
+      <h1 data-text="title">Sidebar settings</h1>
+      <p data-text="description">Customize how the sidebar opens, hides, and responds to shortcuts.</p>
+    </header>
+    <p id="loading" role="status">Loading settings…</p>
+    <button id="retry" type="button" data-text="retry" hidden>Try again</button>
+    <form id="settings-form" hidden>
+      <section aria-labelledby="display-heading">
+        <h2 id="display-heading" data-text="displayHeading">Display</h2>
+        <label class="monitor-field" for="display-choice">
+          <span data-text="displayLabel">Show sidebar on</span>
+          <select id="display-choice" aria-describedby="display-status display-hint"></select>
+        </label>
+        <p id="display-status" class="note" role="status"></p>
+        <p id="display-hint" class="note" data-text="displayHint" hidden>The edge trigger follows the pointer while the sidebar is hidden.</p>
+      </section>
+      <section aria-labelledby="edge-heading">
+        <h2 id="edge-heading" data-text="edge">Edge and timing</h2>
+        <div class="fields">
+          <label for="edge-width"><span data-text="width">Trigger width</span><span class="input-unit"><input id="edge-width" type="number" min="2" max="32" required><span>px</span></span></label>
+          <label for="enter-delay"><span data-text="enter">Open delay</span><span class="input-unit"><input id="enter-delay" type="number" min="0" max="5000" required><span>ms</span></span></label>
+          <label for="leave-delay"><span data-text="leave">Hide delay</span><span class="input-unit"><input id="leave-delay" type="number" min="0" max="5000" required><span>ms</span></span></label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="auto-hide"><span data-text="autoHide">Auto-hide when the pointer leaves</span></label>
+          <label class="check"><input type="checkbox" id="pinned"><span data-text="pinned">Pin the sidebar</span></label>
+        </div>
+      </section>
+      <section aria-labelledby="animation-heading" class="split">
+        <div>
+          <h2 id="animation-heading" data-text="animationHeading">Animation</h2>
+          <label class="check"><input type="checkbox" id="animation"><span data-text="animated">Slide when opening or hiding</span></label>
+        </div>
+        <label for="animation-duration"><span data-text="duration">Duration</span><span class="input-unit"><input id="animation-duration" type="number" min="50" max="1000" required><span>ms</span></span></label>
+      </section>
+      <section aria-labelledby="shortcuts-heading">
+        <h2 id="shortcuts-heading" data-text="shortcuts">Global shortcuts</h2>
+        <div class="shortcut">
+          <label for="toggle-key" data-text="toggleKey">Show or hide</label>
+          <select id="toggle-modifiers" aria-label="Show or hide modifiers"></select>
+          <select id="toggle-key"></select>
+        </div>
+        <div class="shortcut">
+          <label for="pin-key" data-text="pinKey">Toggle pinned mode</label>
+          <select id="pin-modifiers" aria-label="Pin modifiers"></select>
+          <select id="pin-key"></select>
+        </div>
+        <p id="shortcut-status" class="warning" role="status" hidden></p>
+      </section>
+      <section aria-labelledby="startup-heading" id="startup-section" hidden>
+        <h2 id="startup-heading" data-text="startupHeading">Windows startup</h2>
+        <label class="check"><input type="checkbox" id="startup"><span data-text="startup">Start when I sign in to Windows</span></label>
+        <p class="note" data-text="startupNote">This change is saved immediately.</p>
+      </section>
+      <footer>
+        <p id="status" role="status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="reload" data-text="reload" hidden>Reload saved settings</button>
+          <button type="button" id="defaults" data-text="defaults">Restore defaults</button>
+          <button type="submit" id="save" class="primary" data-text="save" disabled>Save changes</button>
+        </div>
+      </footer>
+    </form>
+  </main>
+</body>
+</html>

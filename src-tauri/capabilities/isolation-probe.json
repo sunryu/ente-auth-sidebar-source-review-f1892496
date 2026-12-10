@@ -1,0 +1,7 @@
+{
+  "identifier": "isolation-probe",
+  "description": "Allow the local test WebView to call only the synthetic isolation probe.",
+  "windows": ["isolation-probe"],
+  "local": true,
+  "permissions": ["allow-isolation-ping"]
+}

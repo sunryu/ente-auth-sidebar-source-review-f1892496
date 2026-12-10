@@ -1,0 +1,20 @@
+{
+  "name": "ente-auth-sidebar",
+  "version": "0.1.2",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build-frontend.mjs",
+    "app:dev": "npm run build && tauri dev --no-dev-server",
+    "app:build": "tauri build --no-bundle",
+    "app:package": "tauri build --bundles nsis --ci --no-sign && powershell.exe -NoProfile -File scripts/package-windows.ps1"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}
