@@ -1,6 +1,6 @@
 [package]
 name = "ente-auth-sidebar"
-version = "0.1.2"
+version = "0.1.3"
 description = "A Windows sidebar for the official Ente Auth web app"
 edition = "2024"
 license = "MIT"

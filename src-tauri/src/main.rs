@@ -31,13 +31,6 @@ use tauri::RunEvent;
 use windows::Win32::System::WinRT::{RO_INIT_SINGLETHREADED, RoInitialize, RoUninitialize};
 
 fn main() {
-    if std::env::args_os()
-        .nth(1)
-        .is_some_and(|arg| arg == "--remove-app-data")
-    {
-        let result = std::env::current_exe().and_then(|exe| app_data::remove(&exe));
-        std::process::exit(i32::from(result.is_err()));
-    }
     #[cfg(feature = "benchmark")]
     benchmark::mark_start();
     if let Err(error) = webview_security::validate_loader() {

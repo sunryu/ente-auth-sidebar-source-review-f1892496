@@ -12,7 +12,7 @@ const LEGACY_SETTINGS: [&str; 4] = [
     "remember-password",
 ];
 
-fn app_directory(executable: &Path) -> io::Result<&Path> {
+pub fn app_directory(executable: &Path) -> io::Result<&Path> {
     executable.parent().ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -37,11 +37,15 @@ pub fn is_portable(executable: &Path) -> io::Result<bool> {
     }
 }
 
-pub fn directory(executable: &Path, legacy: Option<&Path>) -> io::Result<PathBuf> {
-    let root = app_directory(executable)?;
+pub fn directory(root: &Path, legacy: Option<&Path>) -> io::Result<PathBuf> {
     let data = root.join("Data");
-    reject_reparse(&fs::symlink_metadata(root)?, true)?;
     let resolved = (|| {
+        match fs::create_dir(root) {
+            Ok(()) => (),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => (),
+            Err(error) => return Err(error),
+        }
+        reject_reparse(&fs::symlink_metadata(root)?, true)?;
         match fs::symlink_metadata(&data) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 if let Some(legacy) = legacy {
@@ -56,7 +60,7 @@ pub fn directory(executable: &Path, legacy: Option<&Path>) -> io::Result<PathBuf
     resolved.map_err(|error| {
         io::Error::new(
             error.kind(),
-            format!("安装目录中的 Data 必须可写。 The application directory must allow writing to Data. {error}"),
+            format!("无法打开应用数据目录。 Couldn't open the app's Data directory. {error}"),
         )
     })
 }
@@ -96,27 +100,6 @@ fn migrate_settings(root: &Path, data: &Path, legacy: &Path) -> io::Result<()> {
     result
 }
 
-pub fn remove(executable: &Path) -> io::Result<()> {
-    let root = app_directory(executable)?;
-    reject_reparse(&fs::symlink_metadata(root)?, true)?;
-    let data = root.join("Data");
-    let metadata = match fs::symlink_metadata(&data) {
-        Ok(metadata) => metadata,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error),
-    };
-    reject_reparse(&metadata, true)?;
-    let canonical = fs::canonicalize(&data)?;
-    if canonical != fs::canonicalize(root)?.join("Data") {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "Unexpected application data path.",
-        ));
-    }
-    // The standard library removes nested links without following their targets.
-    fs::remove_dir_all(canonical)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -135,13 +118,13 @@ mod tests {
         fs::write(legacy.join("remember-password"), "")?;
         fs::create_dir(legacy.join("WebView2"))?;
         assert!(!is_portable(&executable)?);
-        let data = directory(&executable, Some(&legacy))?;
+        let data = directory(&root, Some(&legacy))?;
         assert_eq!(data, fs::canonicalize(root.join("Data"))?);
         assert!(data.join("remember-password").is_file());
         assert!(!data.join("WebView2").exists());
         let geometry = data.join("window-geometry.txt");
         fs::write(&geometry, "400 560 floating 10 10")?;
-        assert_eq!(directory(&executable, Some(&legacy))?, data);
+        assert_eq!(directory(&root, Some(&legacy))?, data);
         assert_eq!(fs::read_to_string(geometry)?, "400 560 floating 10 10");
         fs::write(root.join(MARKER), b"invalid")?;
         assert_eq!(
@@ -150,9 +133,10 @@ mod tests {
         );
         fs::write(root.join(MARKER), b"")?;
         assert!(is_portable(&executable)?);
-        assert_eq!(directory(&executable, None)?, data);
-        remove(&executable)?;
-        assert!(!data.exists());
+        assert_eq!(directory(&root, None)?, data);
+        fs::remove_file(data.join("window-geometry.txt"))?;
+        fs::remove_file(data.join("remember-password"))?;
+        fs::remove_dir(&data)?;
         assert!(legacy.join("window-geometry.txt").is_file());
         fs::remove_file(legacy.join("window-geometry.txt"))?;
         fs::remove_file(legacy.join("remember-password"))?;

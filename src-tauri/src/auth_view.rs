@@ -237,9 +237,10 @@ thread_local! {
 
 pub fn open_site(app: AppHandle) -> std::result::Result<(), Box<dyn std::error::Error>> {
     let executable = std::env::current_exe()?;
+    let app_directory = crate::app_data::app_directory(&executable)?;
     let is_portable = crate::app_data::is_portable(&executable)?;
     let portable = is_portable
-        .then(|| crate::app_data::directory(&executable, None))
+        .then(|| crate::app_data::directory(app_directory, None))
         .transpose()?;
     let Claim::Primary(instance) = Instance::claim(&app.config().identifier, portable.as_deref())?
     else {
@@ -249,9 +250,25 @@ pub fn open_site(app: AppHandle) -> std::result::Result<(), Box<dyn std::error::
     check_runtime()?;
     let app_data = match portable {
         Some(directory) => directory,
+        None if tauri::utils::platform::bundle_type()
+            == Some(tauri::utils::config::BundleType::Msi) =>
+        {
+            let profile = app.path().app_local_data_dir()?;
+            let previous = app
+                .path()
+                .local_data_dir()?
+                .join(app.package_info().name.as_str())
+                .join("Data");
+            let legacy = if previous.is_dir() {
+                &previous
+            } else {
+                &profile
+            };
+            crate::app_data::directory(&profile, Some(legacy))?
+        }
         None => {
             let legacy = app.path().app_local_data_dir().ok();
-            crate::app_data::directory(&executable, legacy.as_deref())?
+            crate::app_data::directory(app_directory, legacy.as_deref())?
         }
     };
     let settings = SiteSettings {

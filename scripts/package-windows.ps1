@@ -3,7 +3,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $config = Get-Content -Raw -LiteralPath (Join-Path $root 'src-tauri/tauri.conf.json') | ConvertFrom-Json
 $release = Join-Path $root 'src-tauri/target/release'
 $exe = Join-Path $release 'ente-auth-sidebar.exe'
-$setup = Join-Path $release ('bundle/nsis/{0}_{1}_x64-setup.exe' -f $config.productName, $config.version)
+$setup = Join-Path $release ('bundle/msi/{0}_{1}_x64_{2}.msi' -f $config.productName, $config.version, $config.bundle.windows.wix.language)
 $output = Join-Path $release 'artifacts'
 $prefix = "EnteAuthSidebar-$($config.version)-windows-x64"
 
@@ -24,7 +24,7 @@ try {
 }
 
 New-Item -ItemType Directory -Path $output -Force | Out-Null
-$installer = Join-Path $output "$prefix-setup.exe"
+$installer = Join-Path $output "$prefix-setup.msi"
 $archive = Join-Path $output "$prefix-portable.zip"
 Copy-Item -LiteralPath $setup -Destination $installer -Force
 
